@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>str_remove() vs. str_remove_all()</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .fira-code {
+            font-family: 'Fira Code', monospace;
+            font-variant-ligatures: none;
+        }
+        .char-span {
+            transition: all 0.2s ease-in-out;
+            position: relative;
+        }
+        .scanning::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #6366f1; /* indigo-500 */
+            animation: scan-underline 0.3s;
+        }
+        .removed {
+            opacity: 0.2;
+            text-decoration: line-through;
+            transform: scale(0.9);
+        }
+        @keyframes scan-underline {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-5xl bg-white p-8 rounded-xl shadow-lg">
+        
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">`str_remove()` vs `str_remove_all()`</h1>
+            <p class="text-gray-500 mt-2">See how R removes the first match vs. all matches from a vector.</p>
+        </div>
+
+        <!-- User Inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div>
+                <label for="string-input-1" class="block text-sm font-medium text-gray-700 mb-1">String Vector [1]:</label>
+                <input type="text" id="string-input-1" value="I love cats, I have two cats!" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+             <div>
+                <label for="string-input-2" class="block text-sm font-medium text-gray-700 mb-1">String Vector [2]:</label>
+                <input type="text" id="string-input-2" value="A cat is not a caterpillar." class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div class="md:col-span-2">
+                <label for="pattern-input" class="block text-sm font-medium text-gray-700 mb-1">Pattern to remove:</label>
+                <input type="text" id="pattern-input" value="cat" class="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+        </div>
+        <div class="text-center mb-8">
+            <button id="run-button" class="bg-indigo-600 text-white font-semibold px-8 py-3 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                Run Animation
+            </button>
+        </div>
+
+        <!-- Comparison Sections -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- str_remove Section -->
+            <div>
+                <h2 class="text-xl font-bold text-center text-gray-800 mb-4">`str_remove()`</h2>
+                <div class="bg-gray-800 text-white p-4 rounded-lg mb-4 fira-code text-sm">
+                    str_remove(my_vector, "<span class="pattern-code">cat</span>")
+                </div>
+                <div class="bg-gray-50 p-6 rounded-lg text-left min-h-[120px] flex flex-col justify-center gap-4">
+                    <p id="remove-string-1" class="text-xl font-medium text-gray-700 break-words"></p>
+                    <p id="remove-string-2" class="text-xl font-medium text-gray-700 break-words"></p>
+                </div>
+                 <div class="mt-4 text-center">
+                    <p class="text-sm font-medium text-gray-600">Result:</p>
+                    <p id="remove-result" class="fira-code text-lg font-semibold text-indigo-700"></p>
+                </div>
+            </div>
+
+            <!-- str_remove_all Section -->
+            <div>
+                <h2 class="text-xl font-bold text-center text-gray-800 mb-4">`str_remove_all()`</h2>
+                <div class="bg-gray-800 text-white p-4 rounded-lg mb-4 fira-code text-sm">
+                    str_remove_all(my_vector, "<span class="pattern-code">cat</span>")
+                </div>
+                <div class="bg-gray-50 p-6 rounded-lg text-left min-h-[120px] flex flex-col justify-center gap-4">
+                    <p id="remove-all-string-1" class="text-xl font-medium text-gray-700 break-words"></p>
+                    <p id="remove-all-string-2" class="text-xl font-medium text-gray-700 break-words"></p>
+                </div>
+                <div class="mt-4 text-center">
+                    <p class="text-sm font-medium text-gray-600">Result:</p>
+                    <p id="remove-all-result" class="fira-code text-lg font-semibold text-indigo-700"></p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const stringInput1 = document.getElementById('string-input-1');
+        const stringInput2 = document.getElementById('string-input-2');
+        const patternInput = document.getElementById('pattern-input');
+        const runButton = document.getElementById('run-button');
+        
+        const removeStringContainer1 = document.getElementById('remove-string-1');
+        const removeStringContainer2 = document.getElementById('remove-string-2');
+        const removeAllStringContainer1 = document.getElementById('remove-all-string-1');
+        const removeAllStringContainer2 = document.getElementById('remove-all-string-2');
+        
+        const removeResultEl = document.getElementById('remove-result');
+        const removeAllResultEl = document.getElementById('remove-all-result');
+        const patternCodeEls = document.querySelectorAll('.pattern-code');
+
+        function setupString(container, text) {
+            container.innerHTML = '';
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.textContent = text[i];
+                span.className = 'char-span';
+                span.id = `${container.id}-char-${i}`;
+                container.appendChild(span);
+            }
+        }
+
+        function runAnimation() {
+            runButton.disabled = true;
+            runButton.textContent = 'Running...';
+
+            const userString1 = stringInput1.value;
+            const userString2 = stringInput2.value;
+            const pattern = patternInput.value;
+            
+            patternCodeEls.forEach(el => el.textContent = pattern);
+            removeResultEl.textContent = '';
+            removeAllResultEl.textContent = '';
+
+            setupString(removeStringContainer1, userString1);
+            setupString(removeStringContainer2, userString2);
+            setupString(removeAllStringContainer1, userString1);
+            setupString(removeAllStringContainer2, userString2);
+
+            if (!pattern) {
+                removeResultEl.textContent = `c("${userString1}", "${userString2}")`;
+                removeAllResultEl.textContent = `c("${userString1}", "${userString2}")`;
+                runButton.disabled = false;
+                runButton.textContent = 'Run Animation';
+                return;
+            }
+
+            let indices = { r1: 0, r2: 0, ra1: 0, ra2: 0 };
+            let found = { r1: false, r2: false };
+            let done = { r1: false, r2: false, ra1: false, ra2: false };
+
+            const interval = setInterval(() => {
+                // Animate str_remove(string1)
+                if (!done.r1) {
+                    if (indices.r1 > 0) document.getElementById(`remove-string-1-char-${indices.r1 - 1}`)?.classList.remove('scanning');
+                    document.getElementById(`remove-string-1-char-${indices.r1}`)?.classList.add('scanning');
+                    if (!found.r1 && userString1.substring(indices.r1).startsWith(pattern)) {
+                        found.r1 = true;
+                        for (let i = 0; i < pattern.length; i++) document.getElementById(`remove-string-1-char-${indices.r1 + i}`)?.classList.add('removed');
+                    }
+                    if (found.r1 || indices.r1 >= userString1.length) done.r1 = true; else indices.r1++;
+                }
+
+                // Animate str_remove(string2)
+                if (!done.r2) {
+                    if (indices.r2 > 0) document.getElementById(`remove-string-2-char-${indices.r2 - 1}`)?.classList.remove('scanning');
+                    document.getElementById(`remove-string-2-char-${indices.r2}`)?.classList.add('scanning');
+                    if (!found.r2 && userString2.substring(indices.r2).startsWith(pattern)) {
+                        found.r2 = true;
+                        for (let i = 0; i < pattern.length; i++) document.getElementById(`remove-string-2-char-${indices.r2 + i}`)?.classList.add('removed');
+                    }
+                    if (found.r2 || indices.r2 >= userString2.length) done.r2 = true; else indices.r2++;
+                }
+
+                // Animate str_remove_all(string1)
+                if (!done.ra1) {
+                    if (indices.ra1 > 0) document.getElementById(`remove-all-string-1-char-${indices.ra1 - 1}`)?.classList.remove('scanning');
+                    document.getElementById(`remove-all-string-1-char-${indices.ra1}`)?.classList.add('scanning');
+                    if (userString1.substring(indices.ra1).startsWith(pattern)) {
+                        for (let i = 0; i < pattern.length; i++) document.getElementById(`remove-all-string-1-char-${indices.ra1 + i}`)?.classList.add('removed');
+                    }
+                    if (indices.ra1 >= userString1.length) done.ra1 = true; else indices.ra1++;
+                }
+
+                // Animate str_remove_all(string2)
+                if (!done.ra2) {
+                     if (indices.ra2 > 0) document.getElementById(`remove-all-string-2-char-${indices.ra2 - 1}`)?.classList.remove('scanning');
+                    document.getElementById(`remove-all-string-2-char-${indices.ra2}`)?.classList.add('scanning');
+                    if (userString2.substring(indices.ra2).startsWith(pattern)) {
+                        for (let i = 0; i < pattern.length; i++) document.getElementById(`remove-all-string-2-char-${indices.ra2 + i}`)?.classList.add('removed');
+                    }
+                    if (indices.ra2 >= userString2.length) done.ra2 = true; else indices.ra2++;
+                }
+
+                if (done.r1 && done.r2 && done.ra1 && done.ra2) {
+                    clearInterval(interval);
+                    document.querySelectorAll('.scanning').forEach(el => el.classList.remove('scanning'));
+                    
+                    const res1_r = userString1.replace(pattern, '');
+                    const res2_r = userString2.replace(pattern, '');
+                    removeResultEl.textContent = `c("${res1_r}", "${res2_r}")`;
+
+                    const res1_ra = userString1.replace(new RegExp(pattern, 'g'), '');
+                    const res2_ra = userString2.replace(new RegExp(pattern, 'g'), '');
+                    removeAllResultEl.textContent = `c("${res1_ra}", "${res2_ra}")`;
+                    
+                    runButton.disabled = false;
+                    runButton.textContent = 'Run Animation';
+                }
+            }, 100);
+        }
+
+        runButton.addEventListener('click', runAnimation);
+        runAnimation(); // Initial run on load
+    </script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client-Server Analogy</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            overflow: hidden;
+        }
+        .scene {
+            width: 600px;
+            text-align: center;
+        }
+        .actors {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .actor-box {
+            width: 150px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .actor-box .icon {
+            font-size: 50px;
+        }
+        .actor-box h3 {
+            margin: 10px 0 5px 0; /* Adjusted margin */
+            color: #333;
+        }
+        /* Style for the new labels */
+        .actor-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #6b7280; /* gray-500 */
+        }
+        #request, #response {
+            position: absolute;
+            font-size: 40px;
+            top: 50%;
+            left: 150px; /* Start position */
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 2s ease-in-out;
+        }
+        #status-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            height: 30px; /* Reserve space */
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div id="status-text">Click "Start" to see the process</div>
+        <div class="actors">
+            <!-- Customer (Client) -->
+            <div class="actor-box">
+                <div class="icon">🧑🏾</div> <!-- MODIFIED: Changed emoji -->
+                <h3>Customer</h3>
+                <p>(Client)</p> <!-- ADDED: Client label -->
+            </div>
+
+            <!-- Cook (Server) -->
+            <div class="actor-box">
+                <div class="icon">🧑‍🍳</div>
+                <h3>Cook</h3>
+                <p>(Server)</p> <!-- ADDED: Server label -->
+            </div>
+
+            <!-- Animated Elements -->
+            <div id="request">📝</div> <!-- Order Ticket -->
+            <div id="response">🍔</div> <!-- Food -->
+        </div>
+        <button id="start-button">Start</button>
+    </div>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const statusText = document.getElementById('status-text');
+        const requestEl = document.getElementById('request');
+        const responseEl = document.getElementById('response');
+
+        function runAnimation() {
+            // Disable button during animation
+            startButton.disabled = true;
+
+            // 1. Reset state
+            statusText.textContent = "";
+            requestEl.style.opacity = '0';
+            requestEl.style.left = '150px';
+            responseEl.style.opacity = '0';
+            responseEl.style.left = '410px';
+
+            // 2. Customer makes a request
+            setTimeout(() => {
+                statusText.textContent = "The Client sends a request...";
+                requestEl.style.opacity = '1';
+                requestEl.style.left = '410px'; // Move to the cook
+            }, 500);
+
+            // 3. Cook prepares the response
+            setTimeout(() => {
+                statusText.textContent = "The Server processes the request...";
+                requestEl.style.opacity = '0'; // Hide the order ticket
+            }, 3000);
+
+            // 4. Cook sends back the response
+            setTimeout(() => {
+                statusText.textContent = "The Server sends back a response!";
+                responseEl.style.opacity = '1';
+                responseEl.style.left = '150px'; // Move back to the customer
+            }, 5000);
+            
+            // 5. End of cycle
+            setTimeout(() => {
+                statusText.textContent = "Click 'Restart' to see it again";
+                startButton.textContent = "Restart";
+                startButton.disabled = false;
+            }, 7500);
+        }
+
+        startButton.addEventListener('click', runAnimation);
+    </script>
+
+</body>
+</html>

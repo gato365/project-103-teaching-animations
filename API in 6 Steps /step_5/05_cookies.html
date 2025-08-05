@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Analogy: The Cookie</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            overflow: hidden;
+        }
+        .scene {
+            width: 950px;
+            text-align: center;
+        }
+        .actors {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .actor-box {
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .actor-box .icon {
+            font-size: 50px;
+            position: relative;
+        }
+        .actor-box h3 {
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+        .actor-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        #request, #response, #cookie, #profile-lookup {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 1.5s ease-in-out;
+            font-size: 40px;
+        }
+        #cookie, #profile-lookup {
+            font-size: 24px;
+            background-color: #fef9c3;
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid #fde047;
+        }
+        #status-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            height: 30px; /* Reserve space */
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #a0aec0;
+        }
+        #customer-cookie-holder {
+            position: absolute;
+            font-size: 20px;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div id="status-text">Click "Start" to see the process</div>
+        <div class="actors">
+            <!-- Customer (Client) -->
+            <div class="actor-box">
+                <div class="icon">
+                    <span id="customer-icon">🧑🏾</span>
+                    <span id="customer-cookie-holder">🍪</span>
+                </div>
+                <h3>Customer</h3>
+                <p>(Client)</p>
+            </div>
+
+            <!-- Waiter (API) -->
+            <div class="actor-box">
+                <div class="icon">🤵</div>
+                <h3>Waiter</h3>
+                <p>(API)</p>
+            </div>
+
+            <!-- Cook (Server) -->
+            <div class="actor-box">
+                <div class="icon">🧑‍🍳</div>
+                <h3>Cook</h3>
+                <p>(Server)</p>
+            </div>
+            
+            <!-- Database -->
+            <div class="actor-box">
+                <div class="icon">📚</div>
+                <h3>Customer Profiles</h3>
+                <p>(Database)</p>
+            </div>
+
+            <!-- Animated Elements -->
+            <div id="request" style="left: 12.5%;">📝</div>
+            <div id="response" style="left: 87.5%;">🍔</div>
+            <div id="cookie" style="left: 87.5%;">#42</div>
+            <div id="profile-lookup" style="left: 62.5%;">#42</div>
+        </div>
+        <button id="start-button">Start</button>
+    </div>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const statusText = document.getElementById('status-text');
+        const requestEl = document.getElementById('request');
+        const responseEl = document.getElementById('response');
+        const cookieEl = document.getElementById('cookie');
+        const profileLookupEl = document.getElementById('profile-lookup');
+        const customerCookieHolder = document.getElementById('customer-cookie-holder');
+
+        function runAnimation() {
+            startButton.disabled = true;
+
+            // --- PHASE 1: FIRST VISIT ---
+            statusText.textContent = "Phase 1: First Visit";
+
+            // 1. Reset state
+            requestEl.style.opacity = '0'; requestEl.style.left = '12.5%';
+            responseEl.style.opacity = '0'; responseEl.style.left = '87.5%';
+            cookieEl.style.opacity = '0'; cookieEl.style.left = '87.5%';
+            profileLookupEl.style.opacity = '0'; profileLookupEl.style.left = '62.5%';
+            customerCookieHolder.style.opacity = '0';
+            responseEl.textContent = '🍔';
+
+            // 2. Client -> API -> Server -> Database
+            setTimeout(() => {
+                statusText.textContent = "A new customer orders for the first time...";
+                requestEl.style.opacity = '1';
+                requestEl.style.left = '87.5%';
+            }, 1000);
+
+            // 3. Server creates a profile and a cookie
+            setTimeout(() => {
+                statusText.textContent = "Server creates profile #42 and a matching cookie...";
+                requestEl.style.opacity = '0';
+                responseEl.style.opacity = '1';
+                cookieEl.style.opacity = '1';
+            }, 3000);
+
+            // 4. Server -> API -> Client (with food and cookie)
+            setTimeout(() => {
+                statusText.textContent = "Server sends back the food AND the cookie...";
+                responseEl.style.left = '12.5%';
+                cookieEl.style.left = '12.5%';
+            }, 4500);
+
+            // --- PHASE 2: SECOND VISIT ---
+            setTimeout(() => {
+                statusText.textContent = "Phase 2: Second Visit";
+                responseEl.style.opacity = '0';
+                customerCookieHolder.style.opacity = '1'; // Customer now holds the cookie
+            }, 7000);
+
+            // 5. Client sends request with cookie
+            setTimeout(() => {
+                statusText.textContent = "The customer returns and sends their cookie with the new request...";
+                customerCookieHolder.style.opacity = '0';
+                cookieEl.style.opacity = '1';
+                cookieEl.style.left = '37.5%'; // Move cookie to API
+            }, 8000);
+            
+            // 6. API sends cookie to Server
+            setTimeout(() => {
+                statusText.textContent = "API forwards the request with cookie #42 to the Server...";
+                cookieEl.style.left = '62.5%'; // Move cookie to Server
+            }, 9500);
+
+            // 7. Server uses cookie to query Database
+            setTimeout(() => {
+                statusText.textContent = "Server uses the cookie to look up profile #42 in the Database...";
+                cookieEl.style.opacity = '0';
+                profileLookupEl.style.opacity = '1';
+                profileLookupEl.style.left = '87.5%'; // Move lookup to Database
+            }, 11000);
+
+            // 8. Database returns the profile info
+            setTimeout(() => {
+                statusText.textContent = "Found profile! The usual order is a hamburger.";
+                profileLookupEl.style.opacity = '0';
+                responseEl.style.opacity = '1';
+                responseEl.style.left = '62.5%'; // Move food from Database to Server
+            }, 13000);
+            
+            // 9. Server sends personalized response back
+            setTimeout(() => {
+                statusText.textContent = "Server sends back the personalized response!";
+                responseEl.style.left = '12.5%'; // Animate all the way back to client
+            }, 14500);
+
+
+            // 10. End of cycle
+            setTimeout(() => {
+                status.textContent = "Click 'Restart' to see it again";
+                startButton.textContent = "Restart";
+                startButton.disabled = false;
+            }, 16500);
+        }
+
+        startButton.addEventListener('click', runAnimation);
+    </script>
+
+</body>
+</html>

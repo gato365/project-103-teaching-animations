@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Analogy: Headers & Metadata</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            overflow: hidden;
+        }
+        .scene {
+            width: 950px;
+            text-align: center;
+        }
+        .actors {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .actor-box {
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .actor-box .icon {
+            font-size: 50px;
+        }
+        .actor-box h3 {
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+        .actor-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        #request-container, #response-container {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 1.5s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        #request-container { left: 12.5%; }
+        #response-container { left: 87.5%; }
+
+        .main-item { font-size: 40px; }
+        .ticket {
+            background-color: #ffffe0;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .headers {
+            background-color: #e5e7eb;
+            border: 1px solid #d1d5db;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #4b5563;
+        }
+        #status-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            height: 30px; /* Reserve space */
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div id="status-text">Click "Start" to see the process</div>
+        <div class="actors">
+            <!-- Client -->
+            <div class="actor-box">
+                <div class="icon">🧑🏾‍🦱</div>
+                <h3>Customer</h3>
+                <p>(Client)</p>
+            </div>
+            <!-- API -->
+            <div class="actor-box">
+                <div class="icon">🤵</div>
+                <h3>Waiter</h3>
+                <p>(API)</p>
+            </div>
+            <!-- Server -->
+            <div class="actor-box">
+                <div class="icon">🧑‍🍳</div>
+                <h3>Cook</h3>
+                <p>(Server)</p>
+            </div>
+            <!-- Database -->
+            <div class="actor-box">
+                <div class="icon">📚</div>
+                <h3>Profile Book</h3>
+                <p>(Database)</p>
+            </div>
+
+            <!-- Animated Elements -->
+            <div id="request-container">
+                <div class="ticket">GET /hamburger</div>
+                <div class="headers">Cookie: #42<br>Accept: food/*</div>
+            </div>
+            <div id="response-container">
+                <div class="main-item">🍔</div>
+                <div class="headers">Content-Type: food/burger</div>
+            </div>
+        </div>
+        <button id="start-button">Start</button>
+    </div>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const statusText = document.getElementById('status-text');
+        const requestContainerEl = document.getElementById('request-container');
+        const responseContainerEl = document.getElementById('response-container');
+
+        function runAnimation() {
+            startButton.disabled = true;
+
+            // 1. Reset state
+            statusText.textContent = "";
+            requestContainerEl.style.opacity = '0';
+            requestContainerEl.style.left = '12.5%';
+            responseContainerEl.style.opacity = '0';
+            responseContainerEl.style.left = '87.5%';
+
+            // 2. Client creates request with headers
+            setTimeout(() => {
+                statusText.textContent = "Client creates a request with 'headers' (metadata)...";
+                requestContainerEl.style.opacity = '1';
+            }, 500);
+
+            // 3. Request moves to API
+            setTimeout(() => {
+                statusText.textContent = "The cookie and other headers travel with the request...";
+                requestContainerEl.style.left = '37.5%';
+            }, 2500);
+
+            // 4. Request moves to Server
+            setTimeout(() => {
+                statusText.textContent = "The Server reads the headers to understand the request...";
+                requestContainerEl.style.left = '62.5%';
+            }, 4500);
+
+            // 5. Server queries Database
+            setTimeout(() => {
+                statusText.textContent = "It uses the cookie to find the right data in the Database...";
+                requestContainerEl.style.left = '87.5%';
+            }, 6500);
+            
+            // 6. Database returns data to Server
+            setTimeout(() => {
+                statusText.textContent = "The Server prepares the response, adding its own headers...";
+                requestContainerEl.style.opacity = '0';
+                responseContainerEl.style.opacity = '1';
+            }, 8500);
+
+            // 7. Response moves back to API
+            setTimeout(() => {
+                statusText.textContent = "Response headers describe the data (e.g., its format)...";
+                responseContainerEl.style.left = '37.5%';
+            }, 10000);
+            
+            // 8. Response moves back to Client
+            setTimeout(() => {
+                statusText.textContent = "The Client reads the headers to know how to handle the data!";
+                responseContainerEl.style.left = '12.5%';
+            }, 12000);
+
+            // 9. End of cycle
+            setTimeout(() => {
+                statusText.textContent = "Click 'Restart' to see it again";
+                startButton.textContent = "Restart";
+                startButton.disabled = false;
+            }, 14000);
+        }
+
+        startButton.addEventListener('click', runAnimation);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Analogy: The GET Request (with Database)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            overflow: hidden;
+        }
+        .scene {
+            width: 950px; /* Increased width for 4 items */
+            text-align: center;
+        }
+        .actors {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr; /* 4 columns */
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .actor-box {
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .actor-box .icon {
+            font-size: 50px;
+        }
+        .actor-box h3 {
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+        .actor-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        #menu {
+            position: absolute;
+            font-size: 24px;
+            top: 10px;
+            left: -30px;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        #request-ticket {
+            position: absolute;
+            top: 50%;
+            left: 12.5%;
+            transform: translateY(-50%);
+            opacity: 0;
+            background-color: #ffffe0;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 1.5s ease-in-out;
+        }
+        #response {
+            position: absolute;
+            font-size: 40px;
+            top: 50%;
+            left: 87.5%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 1.5s ease-in-out;
+        }
+        #status-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            height: 30px; /* Reserve space */
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div id="status-text">Click "Start" to see the process</div>
+        <div class="actors">
+            <!-- Customer (Client) -->
+            <div class="actor-box">
+                <div id="menu">🍔<br>🍟</div>
+                <div class="icon">🧑🏾</div>
+                <h3>Customer</h3>
+                <p>(Client)</p>
+            </div>
+
+            <!-- Waiter (API) -->
+            <div class="actor-box">
+                <div class="icon">🤵</div>
+                <h3>Waiter</h3>
+                <p>(API)</p>
+            </div>
+
+            <!-- Cook (Server) -->
+            <div class="actor-box">
+                <div class="icon">🧑‍🍳</div>
+                <h3>Cook</h3>
+                <p>(Server)</p>
+            </div>
+            
+            <!-- Database -->
+            <div class="actor-box">
+                <div class="icon">📚</div>
+                <h3>Recipe Book</h3>
+                <p>(Database)</p>
+            </div>
+
+            <!-- Animated Elements -->
+            <div id="request-ticket">GET /hamburger</div>
+            <div id="response">🍔</div>
+        </div>
+        <button id="start-button">Start</button>
+    </div>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const statusText = document.getElementById('status-text');
+        const menuEl = document.getElementById('menu');
+        const requestTicketEl = document.getElementById('request-ticket');
+        const responseEl = document.getElementById('response');
+
+        function runAnimation() {
+            startButton.disabled = true;
+
+            // 1. Reset state
+            statusText.textContent = "";
+            menuEl.style.opacity = '0';
+            requestTicketEl.style.opacity = '0';
+            requestTicketEl.style.left = '12.5%';
+            responseEl.style.opacity = '0';
+            responseEl.style.left = '87.5%';
+
+            // 2. Customer decides what to order
+            setTimeout(() => {
+                statusText.textContent = "Client requests an existing item...";
+                menuEl.style.opacity = '1';
+            }, 500);
+
+            // 3. Waiter creates a GET request
+            setTimeout(() => {
+                statusText.textContent = "API formats a GET request for that resource...";
+                menuEl.style.opacity = '0';
+                requestTicketEl.style.opacity = '1';
+                requestTicketEl.style.left = '37.5%'; // Move to Waiter
+            }, 2500);
+
+            // 4. Waiter takes order to Cook
+            setTimeout(() => {
+                statusText.textContent = "API sends the request to the Server...";
+                requestTicketEl.style.left = '62.5%'; // Move to Cook
+            }, 4500);
+            
+            // 5. Cook looks up recipe in the Database
+            setTimeout(() => {
+                statusText.textContent = "Server queries the Database for the data...";
+                requestTicketEl.style.left = '87.5%'; // Move to Database
+            }, 6500);
+
+            // 6. Database returns data to Cook
+            setTimeout(() => {
+                statusText.textContent = "Database returns the data to the Server...";
+                requestTicketEl.style.opacity = '0';
+                responseEl.style.opacity = '1';
+                responseEl.style.left = '62.5%'; // Move to Cook
+            }, 8500);
+
+            // 7. Cook gives food to Waiter
+            setTimeout(() => {
+                statusText.textContent = "API receives the response from the Server...";
+                responseEl.style.left = '37.5%'; // Move to Waiter
+            }, 10500);
+            
+            // 8. Waiter gives food to Customer
+            setTimeout(() => {
+                statusText.textContent = "API returns the response to the Client!";
+                responseEl.style.left = '12.5%'; // Move to Customer
+            }, 12500);
+
+            // 9. End of cycle
+            setTimeout(() => {
+                statusText.textContent = "Click 'Restart' to see it again";
+                startButton.textContent = "Restart";
+                startButton.disabled = false;
+            }, 14500);
+        }
+
+        startButton.addEventListener('click', runAnimation);
+    </script>
+
+</body>
+</html>

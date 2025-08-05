@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<style type="text/css">
+.inline {
+  background-color: #f7f7f7;
+  border:solid 1px #B0B0B0;
+}
+.error {
+	font-weight: bold;
+	color: #FF0000;
+}
+.warning {
+	font-weight: bold;
+}
+.message {
+	font-style: italic;
+}
+.source, .output, .warning, .error, .message {
+	padding: 0 1em;
+  border:solid 1px #F7F7F7;
+}
+.source {
+  background-color: #f5f5f5;
+}
+.left {
+  text-align: left;
+}
+.right {
+  text-align: right;
+}
+.center {
+  text-align: center;
+}
+.hl.num {
+  color: #AF0F91;
+}
+.hl.sng {
+  color: #317ECC;
+}
+.hl.com {
+  color: #AD95AF;
+  font-style: italic;
+}
+.hl.opt {
+  color: #000000;
+}
+.hl.def {
+  color: #585858;
+}
+.hl.kwa {
+  color: #295F94;
+  font-weight: bold;
+}
+.hl.kwb {
+  color: #B05A65;
+}
+.hl.kwc {
+  color: #55aa55;
+}
+.hl.kwd {
+  color: #BC5A65;
+  font-weight: bold;
+}
+</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Analogy: The POST Request (Storage)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            margin: 0;
+            overflow: hidden;
+        }
+        .scene {
+            width: 950px; /* Increased width for 4 items */
+            text-align: center;
+        }
+        .actors {
+            display: grid;
+            /* MODIFIED: Four columns for the new layout */
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .actor-box {
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            height: 180px; /* Set a fixed height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .actor-box .icon {
+            font-size: 50px;
+        }
+        .actor-box h3 {
+            margin: 10px 0 5px 0;
+            color: #333;
+        }
+        .actor-box p {
+            margin: 0;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        #speech-bubble {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #e0f2fe;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        #request-container, #response {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: all 1.5s ease-in-out;
+        }
+        #request-container {
+            left: 12.5%; /* Start position for 4 items */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        #request-ticket {
+            background-color: #ffffe0;
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        #request-body {
+            background-color: #dbeafe;
+            border: 1px solid #93c5fd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        #response {
+            font-size: 16px;
+            font-weight: bold;
+            font-family: monospace;
+            background-color: #d1fae5;
+            border: 0.5px solid #6ee7b7;
+            padding: 5px;
+            border-radius: 3px;
+            left: 87.5%; /* Start position for 4 items */
+        }
+        #status-text {
+            font-size: 22px;
+            font-weight: 600;
+            color: #2d3748;
+            height: 30px; /* Reserve space */
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #a0aec0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div id="status-text">Click "Start" to see the process</div>
+        <div class="actors">
+            <!-- Customer (Client) -->
+            <div class="actor-box">
+                <div id="speech-bubble">Here's my new recipe!</div>
+                <div class="icon">🧑🏾</div>
+                <h3>Customer</h3>
+                <p>(Client)</p>
+            </div>
+
+            <!-- Waiter (API) -->
+            <div class="actor-box">
+                <div class="icon">🤵</div>
+                <h3>Waiter</h3>
+                <p>(API)</p>
+            </div>
+
+            <!-- Cook (Server) -->
+            <div class="actor-box">
+                <div class="icon">🧑‍🍳</div>
+                <h3>Cook</h3>
+                <p>(Server)</p>
+            </div>
+            
+            <!-- ADDED: Database -->
+            <div class="actor-box">
+                <div class="icon">📚</div>
+                <h3>Recipe Book</h3>
+                <p>(Database)</p>
+            </div>
+
+            <!-- Animated Elements -->
+            <div id="request-container">
+                <div id="request-ticket">POST /recipes</div>
+                <div id="request-body">{"name": "Jollof Rice"}</div>
+            </div>
+            <div id="response">✅ Recipe #101 Saved</div>
+        </div>
+        <button id="start-button">Start</button>
+    </div>
+
+    <script>
+        const startButton = document.getElementById('start-button');
+        const statusText = document.getElementById('status-text');
+        const speechBubbleEl = document.getElementById('speech-bubble');
+        const requestContainerEl = document.getElementById('request-container');
+        const responseEl = document.getElementById('response');
+
+        function runAnimation() {
+            startButton.disabled = true;
+
+            // 1. Reset state
+            statusText.textContent = "";
+            speechBubbleEl.style.opacity = '0';
+            requestContainerEl.style.opacity = '0';
+            requestContainerEl.style.left = '12.5%';
+            responseEl.style.opacity = '0';
+            responseEl.style.left = '87.5%';
+
+            // 2. Customer has a new recipe
+            setTimeout(() => {
+                statusText.textContent = "Client creates new data to send...";
+                speechBubbleEl.style.opacity = '1';
+            }, 500);
+
+            // 3. Waiter creates a POST request
+            setTimeout(() => {
+                statusText.textContent = "API formats a POST request with the new data...";
+                speechBubbleEl.style.opacity = '0';
+                requestContainerEl.style.opacity = '1';
+                requestContainerEl.style.left = '37.5%'; // Move to Waiter
+            }, 2500);
+
+            // 4. Waiter takes recipe to Cook
+            setTimeout(() => {
+                statusText.textContent = "API sends the request to the Server...";
+                requestContainerEl.style.left = '62.5%'; // Move to Cook
+            }, 4500);
+            
+            // 5. Cook files recipe in the Database
+            setTimeout(() => {
+                statusText.textContent = "Server processes and stores the data in the Database...";
+                requestContainerEl.style.left = '87.5%'; // Move to Database
+            }, 6500);
+
+            // 6. Database gives confirmation back to Cook
+            setTimeout(() => {
+                statusText.textContent = "Server receives a success confirmation...";
+                requestContainerEl.style.opacity = '0';
+                responseEl.style.opacity = '1';
+                responseEl.style.left = '62.5%'; // Move to Cook
+            }, 8500);
+
+            // 7. Cook gives confirmation to Waiter
+            setTimeout(() => {
+                statusText.textContent = "API receives the confirmation...";
+                responseEl.style.left = '37.5%'; // Move to Waiter
+            }, 10500);
+            
+            // 8. Waiter gives confirmation to Customer
+            setTimeout(() => {
+                statusText.textContent = "API returns the success message to the Client!";
+                responseEl.style.left = '12.5%'; // Move to Customer
+            }, 12500);
+
+            // 9. End of cycle
+            setTimeout(() => {
+                statusText.textContent = "Click 'Restart' to see it again";
+                startButton.textContent = "Restart";
+                startButton.disabled = false;
+            }, 14500);
+        }
+
+        startButton.addEventListener('click', runAnimation);
+    </script>
+
+</body>
+</html>
